@@ -1,0 +1,61 @@
+<mxfile host="65bd71144e">
+    <diagram name="Architecture" id="architecture1">
+        <mxGraphModel dx="711" dy="408" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="750" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="boundary" value="Docker Compose: MinIO | Simulated SFTP | Airflow | Local PySpark/Delta" style="rounded=0;dashed=1;fillColor=none;strokeColor=#666666;verticalAlign=top;align=left;fontSize=14;fontStyle=1;spacingTop=6;spacingLeft=6;" parent="1" vertex="1">
+                    <mxGeometry x="130" y="40" width="1580" height="640" as="geometry"/>
+                </mxCell>
+                <mxCell id="sources" value="Sources&lt;br&gt;&lt;br&gt;- Affiliate API (clicks, campaigns)&lt;br&gt;- Simulated SFTP (orders)&lt;br&gt;- Publisher/campaign master data&lt;br&gt;- Commission rules&lt;br&gt;- FX rates" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;align=left;spacingLeft=6;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="140" width="200" height="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="raw" value="Raw Layer&lt;br&gt;(MinIO)&lt;br&gt;&lt;br&gt;Untouched files,&lt;br&gt;partitioned by&lt;br&gt;ingestion date + source" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;align=left;spacingLeft=6;" parent="1" vertex="1">
+                    <mxGeometry x="300" y="140" width="200" height="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="bronze" value="Bronze Layer&lt;br&gt;(Delta on MinIO)&lt;br&gt;&lt;br&gt;Standardized schema,&lt;br&gt;UTC timestamps,&lt;br&gt;ingestion metadata" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;align=left;spacingLeft=6;" parent="1" vertex="1">
+                    <mxGeometry x="550" y="140" width="200" height="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="silver" value="Silver Layer&lt;br&gt;(Delta on MinIO)&lt;br&gt;&lt;br&gt;Dedup, attribution match,&lt;br&gt;currency conversion,&lt;br&gt;refunds, SCD2 rules" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;align=left;spacingLeft=6;" parent="1" vertex="1">
+                    <mxGeometry x="820" y="140" width="200" height="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="gold" value="Gold Layer&lt;br&gt;(Delta on MinIO)&lt;br&gt;&lt;br&gt;Star schema: fact_commission,&lt;br&gt;fact_clicks, dim_publisher (SCD2)&lt;br&gt;Reconciliation report" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;align=left;spacingLeft=6;" parent="1" vertex="1">
+                    <mxGeometry x="1080" y="140" width="220" height="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="consumption" value="Consumption&lt;br&gt;&lt;br&gt;Power BI / Tableau&lt;br&gt;Partner performance,&lt;br&gt;discrepancy dashboards" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;align=left;spacingLeft=6;" parent="1" vertex="1">
+                    <mxGeometry x="1360" y="140" width="220" height="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="q1" value="Quarantine&lt;br&gt;(invalid records)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" parent="1" vertex="1">
+                    <mxGeometry x="560" y="420" width="200" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="q2" value="Quarantine&lt;br&gt;(invalid records)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" parent="1" vertex="1">
+                    <mxGeometry x="820" y="420" width="200" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="airflow" value="Airflow DAG: ingest_api &gt;&gt; ingest_sftp &gt;&gt; bronze &gt;&gt; silver_dedup_attribute &gt;&gt; silver_currency_refund_rules &gt;&gt; gold_build &gt;&gt; reconciliation &gt;&gt; quality_checks &gt;&gt; sla_check" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;fontStyle=1;" parent="1" vertex="1">
+                    <mxGeometry x="300" y="560" width="1000" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" parent="1" source="sources" target="raw" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" parent="1" source="raw" target="bronze" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" parent="1" source="bronze" target="silver" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" parent="1" source="silver" target="gold" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" parent="1" source="gold" target="consumption" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;" parent="1" source="bronze" target="q1" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;" parent="1" source="silver" target="q2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
